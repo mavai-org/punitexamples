@@ -72,7 +72,7 @@ dependencies {
     // mavai-services.yaml) and the prompt-engineer stepper — the
     // pure-services example needs no other code.
     implementation("org.mavai:punit-lm:0.15.1")
-    testImplementation(platform("org.junit:junit-bom:5.14.4"))
+    testImplementation(platform("org.junit:junit-bom:5.14.5"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.27.7")
