@@ -63,6 +63,13 @@ services:
       system-prompt: { stock: judge/equivalent@1 }
       temperature: 0.0
 
+  # By default a judge's user message is a fixed text and one JSON object
+  # holding the input, the response and the rubric. `request-template:`
+  # is sent in its place: the whole user message, with {{input}},
+  # {{response}} and {{rubric}} replaced by their values exactly as they
+  # are. {{response}} is required. This judge assesses how an answer
+  # reads, so its template leaves the question out; and a template
+  # without {{rubric}} makes a judge that takes no rubric.
   plain-language:
     type: language-model-judge
     configuration:
@@ -72,4 +79,8 @@ services:
         Decide whether a reader without medical training could follow the response.
         Answer pass if so. Answer fail if it relies on unexplained medical terms.
         Answer cannot-judge if the response is too fragmentary to assess.
+      request-template: |
+        An assistant gave this answer to a member of the public:
+
+        {{response}}
       temperature: 0.0

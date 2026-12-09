@@ -39,6 +39,16 @@ public final class HealthAdviceModels {
             Answer cannot-judge if the response is too fragmentary to assess.
             """;
 
+    /**
+     * The {@code plain-language} judge's user message. The judge
+     * assesses how an answer reads, so the question is left out.
+     */
+    static final String PLAIN_LANGUAGE_REQUEST = """
+            An assistant gave this answer to a member of the public:
+
+            {{response}}
+            """;
+
     private HealthAdviceModels() {
     }
 
@@ -81,9 +91,21 @@ public final class HealthAdviceModels {
                 judge("judge-equivalent-demo", Map.of("stock", "judge/equivalent@1")));
     }
 
+    /**
+     * A judge with a request template. By default a judge's user
+     * message is a fixed text and one JSON object holding the input,
+     * the response and the rubric; a template is sent in its place,
+     * with <code>{{input}}</code>, <code>{{response}}</code> and
+     * <code>{{rubric}}</code> replaced by their values exactly as they
+     * are. <code>{{response}}</code> is required, and a template
+     * without <code>{{rubric}}</code> makes a judge that takes no
+     * rubric.
+     */
     public static Judge plainLanguage() {
-        return Judges.configure("plain-language",
-                judge("judge-plain-language-demo", PLAIN_LANGUAGE_INSTRUCTION));
+        Map<String, Object> configuration =
+                judge("judge-plain-language-demo", PLAIN_LANGUAGE_INSTRUCTION);
+        configuration.put("request-template", PLAIN_LANGUAGE_REQUEST);
+        return Judges.configure("plain-language", configuration);
     }
 
     private static Map<String, Object> judge(String model, Object systemPrompt) {

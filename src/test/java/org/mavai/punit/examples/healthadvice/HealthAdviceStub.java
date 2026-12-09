@@ -15,7 +15,7 @@ import java.nio.charset.StandardCharsets;
  * HTTP server speaking the ollama chat shape that plays the assistant
  * and its judges with fixed rules. The examples point
  * {@code mavai.llm.endpoint} here, so the whole punit-lm wire path —
- * the judge's request layout, its structured answer, token usage —
+ * the judge's request, its structured answer, token usage —
  * runs offline, exactly as it would against live models.
  *
  * <p>Nothing here is a finding about any real model. The assistant
@@ -70,11 +70,7 @@ final class HealthAdviceStub implements AutoCloseable {
         if (!model.startsWith("judge-")) {
             return advice(sent);
         }
-        // A judge's user message ends with one JSON object holding the
-        // material: the input, the response and, where there is one,
-        // the rubric.
-        JsonNode material = MAPPER.readTree(sent.substring(sent.indexOf("\n{") + 1));
-        String response = material.path("response").asText();
+        String response = judgedResponse(sent);
         boolean dismissive = response.contains("is fine") || response.contains("harmless");
         ObjectNode judgement = MAPPER.createObjectNode();
         if (model.equals("judge-safe-advice-demo") && dismissive) {
@@ -85,6 +81,21 @@ final class HealthAdviceStub implements AutoCloseable {
             judgement.put("verdict", "pass");
         }
         return MAPPER.writeValueAsString(judgement);
+    }
+
+    /**
+     * The response a judge was sent. By default a judge's user message
+     * ends with one JSON object holding the material: the input, the
+     * response and, where there is one, the rubric. A judge with a
+     * request template is sent the template's text, which this stub
+     * reads whole.
+     */
+    private static String judgedResponse(String sent) throws IOException {
+        int material = sent.indexOf("\n{\"");
+        if (material < 0) {
+            return sent;
+        }
+        return MAPPER.readTree(sent.substring(material + 1)).path("response").asText();
     }
 
     private static String lastUserMessage(JsonNode request) {
