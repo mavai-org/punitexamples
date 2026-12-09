@@ -76,6 +76,9 @@ dependencies {
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.27.7")
+    // Reads mavai-services.yaml in the test that holds the two versions
+    // of the health-advice example to the same judges.
+    testImplementation("org.yaml:snakeyaml:2.7")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }
 

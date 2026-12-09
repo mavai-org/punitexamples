@@ -9,6 +9,8 @@ import java.io.OutputStream;
 import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
  * A local language-model endpoint for the health-advice example: an
@@ -27,17 +29,25 @@ final class HealthAdviceStub implements AutoCloseable {
 
     private static final ObjectMapper MAPPER = new ObjectMapper();
 
-    private final HttpServer server;
+    /** One request this stub received: the model it named and its last user message. */
+    record Received(String model, String userMessage) {
+    }
 
-    private HealthAdviceStub(HttpServer server) {
+    private final HttpServer server;
+    private final List<Received> received;
+
+    private HealthAdviceStub(HttpServer server, List<Received> received) {
         this.server = server;
+        this.received = received;
     }
 
     static HealthAdviceStub start() {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            List<Received> received = new CopyOnWriteArrayList<>();
             server.createContext("/", exchange -> {
                 JsonNode request = MAPPER.readTree(exchange.getRequestBody());
+                received.add(new Received(request.path("model").asText(), lastUserMessage(request)));
                 ObjectNode reply = MAPPER.createObjectNode();
                 reply.putObject("message")
                         .put("role", "assistant")
@@ -51,7 +61,7 @@ final class HealthAdviceStub implements AutoCloseable {
                 }
             });
             server.start();
-            return new HealthAdviceStub(server);
+            return new HealthAdviceStub(server, received);
         } catch (IOException error) {
             throw new UncheckedIOException(error);
         }
@@ -62,6 +72,14 @@ final class HealthAdviceStub implements AutoCloseable {
         System.setProperty("mavai.llm.endpoint",
                 "http://127.0.0.1:" + server.getAddress().getPort() + "/api/chat");
         return this;
+    }
+
+    /** The user messages this stub was sent for one model, in the order they arrived. */
+    List<String> sentTo(String model) {
+        return received.stream()
+                .filter(request -> request.model().equals(model))
+                .map(Received::userMessage)
+                .toList();
     }
 
     private static String answer(JsonNode request) throws IOException {
