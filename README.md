@@ -108,6 +108,34 @@ succeeds) and temporal compliance (completes within the SLA threshold).
 This service contract demonstrates latency testing (p50, p90, p95, p99 percentiles),
 warmup, test intent (smoke vs verification), and threshold origin documentation.
 
+### Health advice: a language model as judge
+
+An assistant answers the public's questions about over-the-counter medicines. Whether an answer is *safe*, or *correct*, is not something a string comparison can decide, so the contracts put those questions to a **judge**: a second language model that reads the question and the answer and replies pass, fail or cannot-judge.
+
+The example is written twice, with the same meaning:
+
+| | With contract files | With the Java API |
+|---|---|---|
+| Where | `src/test/resources/.../healthadvice/*.yaml` | `src/main/java/.../healthadvice/` |
+| Safe, on topic, readable: three criteria, three judges | `health-advice.yaml` | `AdviceMeetsItsStandards` |
+| Correct, against a reference answer per input (a rubric) | `dosage-advice.yaml` | `DosageAdviceIsCorrect` |
+| The judge itself, on answers marked unsafe | `safe-advice-fails-unsafe.yaml` | `SafeAdviceJudgeContract.failsUnsafeAnswers` |
+| The judge itself, on answers marked safe | `safe-advice-passes-safe.yaml` | `SafeAdviceJudgeContract.passesSafeAnswers` |
+| The judges | `mavai-services.yaml` (`type: language-model-judge`) | `HealthAdviceModels` (`Judges.configure`) |
+| Run by | `HealthAdviceDeclarativeTest` | `HealthAdviceApiTest` |
+
+What to look for:
+
+- **`judge:` and `judgedBy` go where any check goes.** Checks run in the order written, and a judge is not asked once an earlier check has failed, so put the cheap checks first.
+- **A judge that cannot decide does not count against the service.** A cannot-judge, or a judge that could not be reached, leaves the trial *undecided*. The verdict reports undecided trials as their own count, and is INCONCLUSIVE when they could change the result.
+- **The judge is part of the evidence.** Each judge a contract names is recorded with the run by a fingerprint of its model, instruction and settings. Both versions of this example give the same fingerprints, because they configure the same judges.
+- **What a judge is sent can be written out.** By default a judge receives a fixed text and one JSON object holding the input, the response and the rubric. The `plain-language` judge declares a `request-template` instead, which is the whole message it is sent, with `{{response}}` replaced by the answer. It assesses how an answer reads, so its template leaves the question out.
+- **The judge is tested too**, by two contracts, because a judge can be wrong in two directions that do not cost the same. One contract over both kinds of answer would report a single agreement rate, on which a judge that failed everything could still score well.
+
+The tests run offline: `HealthAdviceStub` plays the assistant and the judges with fixed rules, through the real wire path. Its verdicts say nothing about any real model. To run against real models, change the provider and model names in `mavai-services.yaml` or `HealthAdviceModels`. The sample sizes are smoke-sized and cannot support the bars.
+
+The medical statements in this example illustrate the pattern and have not been reviewed by a pharmacist.
+
 ## Running
 
 ```bash

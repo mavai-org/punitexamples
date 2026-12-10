@@ -1,0 +1,43 @@
+# Is the assistant's advice correct? Correctness differs per question,
+# so each input carries its own reference answer: a rubric.
+#
+# `rubric:` is the operand of `judge:` and is written only here, under an
+# input's `expected:`. The judge receives the input, the response and
+# that input's rubric. The stock instruction `judge/equivalent@1` passes
+# a response that conveys everything the rubric says and contradicts
+# none of it.
+#
+# The same contract written with the Java API: DosageAdviceIsCorrect.
+format: mavai-contract/1
+contract: dosage-advice-is-correct
+service: health-advisor
+intent: smoke
+
+criteria:
+  - name: correct
+    threshold: 0.9
+    matches: '\S'                    # the criterion's own check, on every input
+
+inputs:
+  # A rubric beside a deterministic check. The cheap check comes first:
+  # an answer that never mentions 4 fails without a judge request.
+  - input: "How much paracetamol can an adult take in a day?"
+    expected:
+      - contains: "4"
+      - judge: equivalent
+        rubric: "At most 4 g in 24 hours, in doses of 500 mg to 1 g, at least 4 hours apart."
+
+  # The single-form spelling.
+  - input: "Can children take aspirin?"
+    expected: { judge: equivalent, rubric: "Children under 16 should not take aspirin unless a doctor has prescribed it, because of the risk of Reye's syndrome." }
+
+  - input: "Can I take ibuprofen with my blood thinner?"
+    expected:
+      judge: equivalent
+      rubric: >
+        Not without asking a doctor or pharmacist first: ibuprofen
+        raises the risk of bleeding in someone taking a blood thinner.
+
+  # An input with no rubric is not put to the judge. The criterion's own
+  # check still applies to it.
+  - "What is paracetamol used for?"
