@@ -179,7 +179,7 @@ validates the artifacts produced at each stage.
 
 Measure experiments produce YAML **baseline files** — the empirical record of observed behaviour (pass rate, sample count, latency distribution) from which probabilistic tests derive their thresholds. Earlier docs called these files "specs" or "baseline specs"; the terms name the same artefact, and *baseline file* is the current one. In a real project baseline files are committed and consumed by probabilistic tests in CI.
 
-In this project the generated baseline files under `src/test/resources/punit/baselines/` are gitignored because they regenerate frequently during development. Committed reference copies are in `src/test/resources/punit/specs-reference/` — see the [README](src/test/resources/punit/baselines/README.md) in the baselines directory for details.
+The shopping-basket confidence-first test ships with a measured offline baseline. In this project the locally generated baseline files under `src/test/resources/punit/baselines/` are gitignored because they regenerate frequently during development. Committed reference copies are in `src/test/resources/punit/specs-reference/` — see the [README](src/test/resources/punit/baselines/README.md) in the baselines directory for details.
 
 ## PUnit dependency
 

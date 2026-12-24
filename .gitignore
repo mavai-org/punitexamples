@@ -47,7 +47,8 @@ bin/
 /temp/
 /src/test/resources/punit/explorations/ShoppingBasketServiceContract/
 /src/test/resources/punit/optimizations/ShoppingBasketServiceContract/
-/src/test/resources/punit/baselines/
+/src/test/resources/punit/baselines/*
+!/src/test/resources/punit/baselines/shopping-basket.reference-mock-*.yaml
 
 ### Demo scripts ###
 ex-*.sh
