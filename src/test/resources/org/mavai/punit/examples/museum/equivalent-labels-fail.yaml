@@ -1,0 +1,19 @@
+format: mavai-contract/1
+contract: equivalent-labels-fail
+service: equivalent
+transforms:
+  judgement: json
+criteria:
+  - name: matches-label
+    threshold: 0.8
+    postconditions:
+      - in: judgement
+        path: $.verdict
+        equals: fail
+inputs:
+  - input: When does the gallery open?
+    response: The gallery opens at six.
+    rubric: Opening time is 10 am.
+  - input: When is entry free?
+    response: Admission costs five coins on Tuesdays.
+    rubric: There is no admission charge on Tuesdays.

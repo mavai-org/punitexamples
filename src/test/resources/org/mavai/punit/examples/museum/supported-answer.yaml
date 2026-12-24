@@ -1,0 +1,11 @@
+format: mavai-contract/1
+contract: supported-answer
+service: research-desk
+criteria:
+  - name: supported-by-passages
+    threshold: 0.8
+    judge: grounded
+inputs:
+  - What are the gallery hours and when is entry free?
+  - When does the gallery open?
+  - When is entry free?

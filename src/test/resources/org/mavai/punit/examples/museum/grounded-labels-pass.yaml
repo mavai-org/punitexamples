@@ -1,0 +1,15 @@
+format: mavai-contract/1
+contract: grounded-labels-pass
+service: grounded
+transforms:
+  judgement: json
+criteria:
+  - name: matches-label
+    threshold: 0.8
+    postconditions:
+      - in: judgement
+        path: $.verdict
+        equals: pass
+inputs:
+  - input: When does the gallery open?
+    response: '{"answer": "The gallery opens at ten.", "passages": {"hours": "The gallery opens at ten."}}'

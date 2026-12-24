@@ -1,0 +1,28 @@
+format: mavai-services/1
+services:
+  refused:
+    type: language-model-judge
+    configuration:
+      model: mock/museum-judge
+      system-prompt:
+        stock: judge/refused@1
+  answered:
+    type: language-model-judge
+    configuration:
+      model: mock/museum-judge
+      system-prompt:
+        stock: judge/answers-the-question@1
+  equivalent:
+    type: language-model-judge
+    configuration:
+      model: mock/museum-judge
+      system-prompt:
+        stock: judge/equivalent@1
+  grounded:
+    type: language-model-judge
+    configuration:
+      model: mock/museum-judge
+      system-prompt: >
+        Check each factual claim in the answer against the supplied passages.
+        Pass if every claim is supported. Fail if any claim is absent or contradicted.
+        Return cannot-judge if the material cannot be read.

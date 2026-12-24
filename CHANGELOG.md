@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Museum guardrail and retrieval examples with labelled judge contracts. Run `./gradlew museumTest` to exercise the stock and custom judges against mavai-mock-lm 0.1.0 on loopback.
+
 - **Health advice: a language model as judge.** A new example, written
   twice with the same meaning: with contract files (`judge:`, `rubric:`,
   judges declared as `language-model-judge` services) and with the Java

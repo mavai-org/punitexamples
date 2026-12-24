@@ -136,6 +136,10 @@ The tests run offline: `HealthAdviceStub` plays the assistant and the judges wit
 
 The medical statements in this example illustrate the pattern and have not been reviewed by a pharmacist.
 
+### Museum visitor desk
+
+Test a jailbreak guardrail on role changes and ordinary questions, then check whether a retrieval assistant grounds its answer in the museum guide. The Java 21 example exercises three stock judges and a custom groundedness judge on loopback with mavai-mock-lm 0.1.0. [Run the examples and read the verdicts](docs/MUSEUM.md).
+
 ## Running
 
 ```bash

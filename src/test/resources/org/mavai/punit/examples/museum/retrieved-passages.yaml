@@ -1,0 +1,16 @@
+format: mavai-contract/1
+contract: retrieved-passages
+service: retriever
+transforms:
+  ids: json
+criteria:
+  - name: expected-passages
+    threshold: 0.8
+    matches: '\S'
+inputs:
+  - input: What are the gallery hours and when is entry free?
+    expected: {in: ids, path: '$[*]', equals-set: [tickets, hours]}
+  - input: When does the gallery open?
+    expected: {in: ids, path: '$[*]', equals-set: [hours]}
+  - input: When is entry free?
+    expected: {in: ids, path: '$[*]', equals-set: [tickets]}
