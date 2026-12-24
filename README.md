@@ -212,7 +212,7 @@ The **[Statistical Companion](https://github.com/mavai-org/punit/blob/main/docs/
 
 - Java 21+
 - JUnit Jupiter 5.13+
-- PUnit 0.6.0+
+- PUnit 0.17.0
 
 ## License
 
