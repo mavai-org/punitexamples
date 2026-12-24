@@ -34,6 +34,9 @@ jobs:
       - name: Compile
         run: ./gradlew compileJava compileTestJava
 
+      - name: Run health-advice tests
+        run: ./gradlew test --tests 'org.mavai.punit.examples.healthadvice.*'
+
       - name: Run tests
         # Many tests are expected to fail — they demonstrate PUnit features
         # (budget exhaustion, exception handling, infeasible configs, etc.).

@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
-> Tracks [punit 0.15.0](https://github.com/mavai-org/punit/blob/main/CHANGELOG.md#0150---2026-10-13):
-> exact decision rules (methodology 1.6.0), verdict-1.8 records, and the
-> `mavai` 0.23.0 renderer behind `punitReport`.
+> Tracks [PUnit 0.17.0](https://github.com/mavai-org/punit/releases/tag/v0.17.0), which adds judged criteria to the Java API and contract files.
+
+### Added
+
+- **Health advice: a language model as judge.** A new example, written
+  twice with the same meaning: with contract files (`judge:`, `rubric:`,
+  judges declared as `language-model-judge` services) and with the Java
+  API (`judgedBy`, `Judges.configure`). It covers three judged criteria
+  in one contract, a reference answer per input, and the judge itself
+  tested by two contracts, one per direction it can be wrong in. It runs
+  offline against a bundled stub.
 
 ### Changed
 

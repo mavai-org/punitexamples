@@ -54,7 +54,7 @@ dependencies {
     // engine, statistics, baselines, runtime entry point. JUnit-free so
     // sentinel-deployable classes can call PUnit.testing(...).assertPasses()
     // without dragging the test harness onto the production classpath.
-    implementation("org.mavai:punit-core:0.15.1")
+    implementation("org.mavai:punit-core:0.17.0")
 
     // Nullability annotations used by use case postcondition methods.
     implementation("org.jspecify:jspecify:1.0.1")
@@ -62,20 +62,23 @@ dependencies {
     // Test stack — JUnit Jupiter directly (punit-core auto-discovers its
     // JUnit extension via ServiceLoader when Jupiter is on the test
     // classpath; punit-report likewise auto-registers its XML VerdictSink).
-    testImplementation("org.mavai:punit-report:0.15.1")
+    testImplementation("org.mavai:punit-report:0.17.0")
 
     // The declarative surface — contract files + PUnit.declared(); the
     // newcomer path the README teaches first.
-    testImplementation("org.mavai:punit-decl:0.15.1")
+    testImplementation("org.mavai:punit-decl:0.17.0")
 
     // The language-model service type (type: language-model in
     // mavai-services.yaml) and the prompt-engineer stepper — the
     // pure-services example needs no other code.
-    implementation("org.mavai:punit-lm:0.15.1")
+    implementation("org.mavai:punit-lm:0.17.0")
     testImplementation(platform("org.junit:junit-bom:5.14.5"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.assertj:assertj-core:3.27.7")
+    // Reads mavai-services.yaml in the test that holds the two versions
+    // of the health-advice example to the same judges.
+    testImplementation("org.yaml:snakeyaml:2.7")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
 }
 

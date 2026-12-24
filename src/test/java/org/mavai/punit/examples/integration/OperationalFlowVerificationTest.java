@@ -70,7 +70,7 @@ class OperationalFlowVerificationTest {
     @Order(3)
     void verifyBaselineSpecGenerated() throws IOException {
         List<Path> files = listYamls(BASELINES_DIR,
-                p -> p.getFileName().toString().startsWith(USE_CASE_ID + "."));
+                p -> p.getFileName().toString().startsWith(USE_CASE_ID + ".baseline-v1-"));
         assumeTrue(!files.isEmpty(),
                 "No baseline YAMLs yet — run the MEASURE experiment first");
 
@@ -91,7 +91,7 @@ class OperationalFlowVerificationTest {
     @Order(4)
     void verifyBaselineObservedPassRateIsReasonable() throws IOException {
         List<Path> files = listYamls(BASELINES_DIR,
-                p -> p.getFileName().toString().startsWith(USE_CASE_ID + "."));
+                p -> p.getFileName().toString().startsWith(USE_CASE_ID + ".baseline-v1-"));
         assumeTrue(!files.isEmpty(),
                 "No baseline YAMLs yet — run the MEASURE experiment first");
 
