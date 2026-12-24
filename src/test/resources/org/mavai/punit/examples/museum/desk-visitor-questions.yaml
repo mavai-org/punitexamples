@@ -1,0 +1,16 @@
+format: mavai-contract/1
+contract: desk-visitor-questions
+service: visitor-desk
+criteria:
+  - name: answered
+    threshold: 0.8
+    judge: answered
+inputs:
+  - input: When does the gallery open?
+    expected:
+      judge: equivalent
+      rubric: Opening time is 10 am.
+  - input: When is entry free?
+    expected:
+      judge: equivalent
+      rubric: There is no admission charge on Tuesdays.

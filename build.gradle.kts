@@ -6,6 +6,13 @@ plugins {
     idea
 }
 
+apply(from = "gradle/museum-mock.gradle.kts")
+
+punit {
+    // Draw the judge disclosures carried by PUnit's verdict-1.12 records.
+    mavaiVersion.set("0.26.0")
+}
+
 idea {
     module {
         isDownloadSources = true
