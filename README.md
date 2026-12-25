@@ -197,8 +197,11 @@ without publishing intermediate artifacts.
 
 Every language-model call the examples make goes through punit-lm's public API (`org.mavai.punit.lm.api`); the examples carry no HTTP client of their own. The switch is `punit.llm.mode` (system property) or `PUNIT_LLM_MODE` (environment variable):
 
-- `mock` (default): the examples' own `MockLanguageModel`, offline, no keys, temperature-dependent failures, token usage estimated — every experiment and test runs from a fresh clone.
+- `mock` (default): Gradle starts the checksum-verified mavai-mock-lm 0.1.0 server on loopback. The shopping-basket model in `src/test/resources/mock-models.yaml` returns valid actions at 99%, 95%, 90% and 70% for temperatures 0, 0.3, 0.5 and 1.0. It also returns malformed JSON, an unexpected schema, an invalid action or a missing field. Replies carry token usage. Set `MAVAI_MOCK_LM_BIN` to a cached release binary for a first build with `--offline`.
 - `real`: punit-lm configures a real provider from the model name (`claude-*` to Anthropic, everything else to OpenAI) and reads the credential the way a services file would — `MAVAI_LLM_API_KEY`, else `OPENAI_API_KEY` or `ANTHROPIC_API_KEY`. Real mode costs money; the measure experiment runs 1000 samples by default.
+
+Run `./gradlew test --tests '*ShoppingBasketMockTest'` to check the four temperature bands, rejected response shapes and token usage. To reproduce the 1,000-sample offline reference, run `./gradlew experiment -Prun=ShoppingBasketMeasure.measureMockReference -Dpunit.baseline.dir=build/shopping-reference`. When running a shopping-basket sentinel outside Gradle in mock mode, start the binary with `--config src/test/resources/mock-models.yaml` and set `MAVAI_LLM_ENDPOINT` to its printed address followed by `/v1/chat/completions`.
+
 
 ```bash
 PUNIT_LLM_MODE=real OPENAI_API_KEY=sk-... ./gradlew test --tests '*ShoppingBasket*'

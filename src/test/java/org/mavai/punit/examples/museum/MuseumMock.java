@@ -27,7 +27,7 @@ final class MuseumMock implements AutoCloseable {
 
     static MuseumMock start() throws Exception {
         String executable = System.getProperty("museum.mock.binary");
-        Path config = Path.of(MuseumMock.class.getResource("mock-models.yaml").toURI());
+        Path config = Path.of(MuseumMock.class.getResource("/mock-models.yaml").toURI());
         Process process = new ProcessBuilder(executable, "--config", config.toString())
                 .redirectError(ProcessBuilder.Redirect.INHERIT).start();
         try {

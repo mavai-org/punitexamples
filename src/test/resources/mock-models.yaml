@@ -1,4 +1,5 @@
 format: mavai-mock-lm/1
+seed: 42
 models:
   mock/museum-judge:
     rules:
@@ -53,3 +54,33 @@ models:
           user-matches: 'answer\\"\s*:\s*\\"Entry is free on Tuesdays\.\\".*passages.*Entry is free on Tuesdays\.'
         answer: {json: {reasoning: 'The ticket passage confirms the day.', verdict: pass}}
       - answer: {json: {reasoning: 'The fixture has no labelled match.', verdict: cannot-judge}}
+  # A scripted translation for measuring response shape at each temperature.
+  mock/shopping-basket:
+    rules:
+      - when: {temperature: {lt: 0.3}}
+        answers:
+          - {weight: 396, json: &valid {actions: [{context: SHOP, name: add, parameters: [{name: item, value: apples}, {name: quantity, value: "2"}]}]}}
+          - {weight: 1, text: &malformed 'broken JSON ['}
+          - {weight: 1, json: &hallucinated {operations: []}}
+          - {weight: 1, json: &invalid {actions: [{context: SHOP, name: purchase, parameters: []}]}}
+          - {weight: 1, json: &missing {actions: [{context: SHOP, parameters: []}]}}
+      - when: {temperature: {lt: 0.5}}
+        answers:
+          - {weight: 380, json: *valid}
+          - {weight: 5, text: *malformed}
+          - {weight: 5, json: *hallucinated}
+          - {weight: 5, json: *invalid}
+          - {weight: 5, json: *missing}
+      - when: {temperature: {lt: 1.0}}
+        answers:
+          - {weight: 360, json: *valid}
+          - {weight: 10, text: *malformed}
+          - {weight: 10, json: *hallucinated}
+          - {weight: 10, json: *invalid}
+          - {weight: 10, json: *missing}
+      - answers:
+          - {weight: 280, json: *valid}
+          - {weight: 30, text: *malformed}
+          - {weight: 30, json: *hallucinated}
+          - {weight: 30, json: *invalid}
+          - {weight: 30, json: *missing}

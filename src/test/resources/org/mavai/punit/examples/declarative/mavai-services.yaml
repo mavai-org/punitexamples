@@ -1,15 +1,10 @@
-# The pure-services example's service: a language model, declared
-# entirely in this file — no bindings class, no Java. The ollama
-# provider needs no credential and carries a default local endpoint;
-# the example's tests point the endpoint tier at a bundled stub, so
-# everything runs offline through the real punit-lm wire path.
+# The build supplies the loopback chat completions endpoint.
 format: mavai-services/1
 services:
   basket-model:
     type: language-model
     configuration:
-      provider: ollama
-      model: basket-builder-demo
+      model: mock/shopping-basket
       system-prompt: >
         You are a shopping assistant that converts natural language
         instructions into JSON actions. Respond with JSON only: an
@@ -17,7 +12,7 @@ services:
         context is always "SHOP" and name is add, remove, or clear.
       temperature: 0.2
       # The structured-output contract: the model is instructed to
-      # satisfy this JSON Schema (ollama's `format` mechanism). The
+      # satisfy this JSON Schema (the chat completions response format). The
       # strict rules apply — objects carry `required:` and
       # `additionalProperties: false` — and the schema joins the
       # configuration's drift-checked identity as a fingerprint.

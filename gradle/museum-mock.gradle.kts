@@ -1,3 +1,4 @@
+import java.util.concurrent.TimeUnit
 import java.net.URI
 import java.security.MessageDigest
 import java.util.Locale
@@ -74,3 +75,58 @@ val museumTest = tasks.register<Test>("museumTest") {
 tasks.named<Test>("test") { filter.excludeTestsMatching(museumPackage) }
 tasks.named("check") { dependsOn(museumTest) }
 tasks.named("punitReport") { mustRunAfter(museumTest) }
+
+// Keep the server alive for a test task and close its stdin when the build ends.
+abstract class ShoppingMockServer : BuildService<ShoppingMockServer.Parameters>, AutoCloseable {
+    interface Parameters : BuildServiceParameters {
+        val executable: RegularFileProperty
+        val config: RegularFileProperty
+    }
+
+    private var process: Process? = null
+
+    @Synchronized
+    fun endpoint(): String {
+        val child = ProcessBuilder(parameters.executable.get().asFile.absolutePath,
+            "--config", parameters.config.get().asFile.absolutePath)
+            .redirectError(ProcessBuilder.Redirect.INHERIT).start()
+        process = child
+        val address = child.inputReader().readLine()
+        check(address != null && address.matches(Regex("http://127\\.0\\.0\\.1:[0-9]+"))) {
+            "mavai-mock-lm failed to start on loopback"
+        }
+        return "$address/v1/chat/completions"
+    }
+
+    override fun close() {
+        process?.let {
+            it.outputStream.close()
+            if (!it.waitFor(5, TimeUnit.SECONDS)) it.destroyForcibly()
+        }
+    }
+}
+
+tasks.withType<Test>().configureEach {
+    if (name != "museumTest") {
+        val config = layout.projectDirectory.file("src/test/resources/mock-models.yaml")
+        val server = gradle.sharedServices.registerIfAbsent("shoppingMock-$name", ShoppingMockServer::class) {
+            parameters.executable.set(binary)
+            parameters.config.set(config)
+        }
+        usesService(server)
+        val modeProperty = providers.systemProperty("punit.llm.mode").orNull
+        if (modeProperty != null) systemProperty("punit.llm.mode", modeProperty)
+        val mode = modeProperty ?: providers.environmentVariable("PUNIT_LLM_MODE").orElse("mock").get()
+        dependsOn(prepareMuseumMock)
+        inputs.file(config)
+        inputs.file(binary)
+        doFirst {
+            val endpoint = server.get().endpoint()
+            systemProperty("shopping.mock.endpoint", endpoint)
+            if (!mode.equals("real", ignoreCase = true)) {
+                environment("MAVAI_LLM_ENDPOINT", endpoint)
+                environment("MAVAI_LLM_API_KEY", "local-example")
+            }
+        }
+    }
+}
