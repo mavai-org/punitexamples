@@ -34,6 +34,9 @@ jobs:
       - name: Compile
         run: ./gradlew compileJava compileTestJava
 
+      - name: Verify shopping-basket mock
+        run: ./gradlew test --tests '*ShoppingBasketMockTest' --tests '*LanguageModelModeTest' --tests '*ShoppingBasketDeclarativeTest'
+
       - name: Run judged examples
         run: ./gradlew test --tests 'org.mavai.punit.examples.healthadvice.*' museumTest mavaiCheck
 

@@ -4,7 +4,7 @@ methodName: reference-mock
 factorsFingerprint: b60d8a8b
 inputsIdentity: sha256:7fed3d9dd07ffe730e0498b6435869d117c809239ed82b4c22c2574fcf09dc31
 sampleCount: 1000
-generatedAt: '2026-12-24T16:30:07.456320Z'
+generatedAt: '2026-12-25T16:51:59.785472Z'
 statistics:
   bernoulli-pass-rate:
     criteria:
@@ -12,13 +12,11 @@ statistics:
         observedPassRate: 1.0
         sampleCount: 1000
       valid-json:
-        observedPassRate: 0.984
+        observedPassRate: 0.944
         sampleCount: 1000
 covariates:
-  serviceType: mock-language-model
-  provider: mock
-  model: gpt-4o-mini
-  temperature: '0.3'
+  serviceType: language-model
+  provider: openai-compatible
   systemPrompt: |
     You are a shopping assistant that converts natural language instructions into JSON actions.
 
@@ -46,14 +44,18 @@ covariates:
     - "Add 2 apples" -> {"actions": [{"context": "SHOP", "name": "add", "parameters": [{"name": "item", "value": "apples"}, {"name": "quantity", "value": "2"}]}]}
     - "Add apples and remove milk" -> {"actions": [{"context": "SHOP", "name": "add", "parameters": [{"name": "item", "value": "apples"}, {"name": "quantity", "value": "1"}]}, {"context": "SHOP", "name": "remove", "parameters": [{"name": "item", "value": "milk"}]}]}
     - "Clear the basket" -> {"actions": [{"context": "SHOP", "name": "clear", "parameters": []}]}
+  model: mock/shopping-basket
+  temperature: '0.3'
+  maxTokens: '4096'
+  deadlineMs: '600000'
 latency:
   basis: passing-samples
-  contributingSamples: 984
+  contributingSamples: 944
   totalSamples: 1000
   p50Ms: 0
   p90Ms: 0
-  p95Ms: 0
-  p99Ms: 0
+  p95Ms: 1
+  p99Ms: 2
   sortedPassingLatenciesMs:
   - 0
   - 0
@@ -936,109 +938,69 @@ latency:
   - 0
   - 0
   - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
-  - 0
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
+  - 1
   - 1
   - 1
   - 2
+  - 2
+  - 2
+  - 2
+  - 2
+  - 2
+  - 2
+  - 2
+  - 2
+  - 3
+  - 3
+  - 90
 postconditionStandings:
 - criterion: response-not-empty
   rows:
@@ -1117,141 +1079,141 @@ postconditionStandings:
   - inputIndex: 0
     check: All actions valid for context
     optional: false
-    passed: 98
+    passed: 95
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 5
+    observedFraction: 0.95
   - inputIndex: 0
     check: Quantities are positive integers
     optional: false
-    passed: 98
+    passed: 95
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 5
+    observedFraction: 0.95
   - inputIndex: 1
     check: All actions valid for context
     optional: false
-    passed: 98
+    passed: 91
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 9
+    observedFraction: 0.91
   - inputIndex: 1
     check: Quantities are positive integers
     optional: false
-    passed: 97
-    failed: 1
-    skipped: 2
-    observedFraction: 0.97
+    passed: 91
+    failed: 0
+    skipped: 9
+    observedFraction: 0.91
   - inputIndex: 2
     check: All actions valid for context
     optional: false
-    passed: 98
+    passed: 97
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 3
+    observedFraction: 0.97
   - inputIndex: 2
     check: Quantities are positive integers
     optional: false
-    passed: 98
+    passed: 97
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 3
+    observedFraction: 0.97
   - inputIndex: 3
     check: All actions valid for context
     optional: false
-    passed: 100
+    passed: 96
     failed: 0
-    skipped: 0
-    observedFraction: 1.0
+    skipped: 4
+    observedFraction: 0.96
   - inputIndex: 3
     check: Quantities are positive integers
     optional: false
-    passed: 100
+    passed: 96
     failed: 0
-    skipped: 0
-    observedFraction: 1.0
+    skipped: 4
+    observedFraction: 0.96
   - inputIndex: 4
     check: All actions valid for context
     optional: false
-    passed: 99
+    passed: 96
     failed: 0
-    skipped: 1
-    observedFraction: 0.99
+    skipped: 4
+    observedFraction: 0.96
   - inputIndex: 4
     check: Quantities are positive integers
     optional: false
-    passed: 99
+    passed: 96
     failed: 0
-    skipped: 1
-    observedFraction: 0.99
+    skipped: 4
+    observedFraction: 0.96
   - inputIndex: 5
     check: All actions valid for context
     optional: false
-    passed: 99
+    passed: 94
     failed: 0
-    skipped: 1
-    observedFraction: 0.99
+    skipped: 6
+    observedFraction: 0.94
   - inputIndex: 5
     check: Quantities are positive integers
     optional: false
-    passed: 97
-    failed: 2
-    skipped: 1
-    observedFraction: 0.97
+    passed: 94
+    failed: 0
+    skipped: 6
+    observedFraction: 0.94
   - inputIndex: 6
     check: All actions valid for context
     optional: false
-    passed: 98
+    passed: 95
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 5
+    observedFraction: 0.95
   - inputIndex: 6
     check: Quantities are positive integers
     optional: false
-    passed: 98
+    passed: 95
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 5
+    observedFraction: 0.95
   - inputIndex: 7
     check: All actions valid for context
     optional: false
-    passed: 100
+    passed: 90
     failed: 0
-    skipped: 0
-    observedFraction: 1.0
+    skipped: 10
+    observedFraction: 0.9
   - inputIndex: 7
     check: Quantities are positive integers
     optional: false
-    passed: 100
+    passed: 90
     failed: 0
-    skipped: 0
-    observedFraction: 1.0
+    skipped: 10
+    observedFraction: 0.9
   - inputIndex: 8
     check: All actions valid for context
     optional: false
-    passed: 98
+    passed: 94
     failed: 0
-    skipped: 2
-    observedFraction: 0.98
+    skipped: 6
+    observedFraction: 0.94
   - inputIndex: 8
     check: Quantities are positive integers
     optional: false
-    passed: 97
-    failed: 1
-    skipped: 2
-    observedFraction: 0.97
+    passed: 94
+    failed: 0
+    skipped: 6
+    observedFraction: 0.94
   - inputIndex: 9
     check: All actions valid for context
     optional: false
-    passed: 100
+    passed: 96
     failed: 0
-    skipped: 0
-    observedFraction: 1.0
+    skipped: 4
+    observedFraction: 0.96
   - inputIndex: 9
     check: Quantities are positive integers
     optional: false
-    passed: 100
+    passed: 96
     failed: 0
-    skipped: 0
-    observedFraction: 1.0
-contentFingerprint: bca6b4e82ccb08d30125d686634f3c30e95a7f3f6a07adf2662f196805871e13
+    skipped: 4
+    observedFraction: 0.96
+contentFingerprint: 5961a1a41dcef465c78e99057ca0a72d06d1decb1994018a62bf14cfa4aa61dc

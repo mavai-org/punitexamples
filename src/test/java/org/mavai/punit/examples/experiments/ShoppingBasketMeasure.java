@@ -3,6 +3,7 @@ package org.mavai.punit.examples.experiments;
 import static org.mavai.punit.examples.servicecontracts.ShoppingBasketSampleSizes.MEASURE_EXPERIMENT_SAMPLE_SIZE;
 
 import org.mavai.punit.api.Experiment;
+import org.mavai.punit.examples.lm.LanguageModelMode;
 import org.mavai.punit.examples.servicecontracts.ShoppingBasketServiceContract;
 import org.mavai.punit.examples.servicecontracts.ShoppingBasketServiceContract.LlmTuning;
 import org.mavai.punit.runtime.PUnit;
@@ -38,6 +39,16 @@ public class ShoppingBasketMeasure {
         PUnit.measuring(ShoppingBasketServiceContract.sampling(MEASURE_EXPERIMENT_SAMPLE_SIZE), LlmTuning.DEFAULT)
                 .experimentId("baseline-v1")
                 .expiresInDays(30)
+                .run();
+    }
+
+    /** Reproduce the long-lived reference used by the offline confidence-first example. */
+    @Experiment
+    void measureMockReference() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(LanguageModelMode.isMock(), "Offline reference only");
+        PUnit.measuring(ShoppingBasketServiceContract.sampling(1000), LlmTuning.DEFAULT)
+                .experimentId("reference-mock")
+                .expiresInDays(0)
                 .run();
     }
 }

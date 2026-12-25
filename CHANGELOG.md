@@ -23,6 +23,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
+- Shopping-basket examples use mavai-mock-lm 0.1.0 on loopback. The Java API and contract-file examples share a seeded temperature curve and four failure cases. The offline reference baseline was measured against the released server.
+
 - **punit 0.15.0.** The plugin and the four library artefacts move from
   0.11.0 to 0.15.0; the examples compile unchanged. `punitReport` now
   draws its pages with `mavai` 0.23.0, which reads the verdict-1.8

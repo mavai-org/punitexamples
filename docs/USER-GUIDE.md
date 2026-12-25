@@ -159,13 +159,13 @@ For the full description of what each report shows — the per-criterion matrice
 
 ### Mock mode (default)
 
-By default, all LLM calls use a built-in mock that requires no API keys, no network access, and costs nothing. The mock simulates realistic LLM behaviour including:
+Gradle obtains the pinned mavai-mock-lm 0.1.0 release and checks its SHA-256 digest. The shopping-basket examples call its loopback endpoint with no provider credential. The rules in `src/test/resources/mock-models.yaml` provide:
 
 - Temperature-sensitive reliability (lower temperature = more reliable structured output)
-- Realistic failure modes (malformed JSON, hallucinated fields, invalid values)
-- Approximate token counting
+- Realistic failure modes (malformed JSON, hallucinated fields, invalid actions and missing fields)
+- Input and output token counts for each response
 
-This means you can run every experiment and test in this project out of the box.
+For an offline first build, point `MAVAI_MOCK_LM_BIN` at the cached release binary.
 
 ### Real mode
 

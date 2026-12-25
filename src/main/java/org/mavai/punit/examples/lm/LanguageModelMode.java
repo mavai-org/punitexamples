@@ -39,11 +39,25 @@ public final class LanguageModelMode {
     public static LanguageModel resolve(String model, double temperature, String systemPrompt) {
         String mode = resolvedMode();
         return switch (mode.toLowerCase()) {
-            case "mock" -> new MockLanguageModel(model, temperature, systemPrompt);
+            case "mock" -> shoppingBasketMock(temperature, systemPrompt);
             case "real" -> LanguageModels.configure(configuration(model, temperature, systemPrompt));
             default -> throw new IllegalArgumentException(
                     "Unknown LLM mode: '%s'. Supported: mock, real".formatted(mode));
         };
+    }
+
+    // mavai-ref: JVI-EMJBHE4 — do not remove (resolves in mavai-orchestrator)
+    private static LanguageModel shoppingBasketMock(double temperature, String systemPrompt) {
+        String endpoint = System.getProperty("mavai.llm.endpoint");
+        if (endpoint == null || endpoint.isEmpty()) {
+            endpoint = System.getenv("MAVAI_LLM_ENDPOINT");
+        }
+        if (endpoint == null || !endpoint.matches("http://127\\.0\\.0\\.1:[0-9]+/v1/chat/completions")) {
+            throw new IllegalStateException("Mock mode requires mavai-mock-lm on loopback. "
+                    + "Run the example with Gradle or set MAVAI_LLM_ENDPOINT to its chat completions URL.");
+        }
+        return LanguageModels.configure(Map.of("model", "mock/shopping-basket",
+                "temperature", temperature, "system-prompt", systemPrompt));
     }
 
     /** The declarative configuration map a real-mode model is built from. */

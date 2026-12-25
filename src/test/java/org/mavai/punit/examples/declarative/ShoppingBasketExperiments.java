@@ -1,5 +1,6 @@
 package org.mavai.punit.examples.declarative;
 
+import org.junit.jupiter.api.extension.ExtendWith;
 import org.mavai.punit.api.Experiment;
 import org.mavai.punit.runtime.PUnit;
 
@@ -10,26 +11,23 @@ import org.mavai.punit.runtime.PUnit;
  * optimization. Run with {@code ./gradlew exp
  * -Prun=ShoppingBasketExperiments}. Artefacts land under
  * {@code build/punit/explorations} and {@code build/punit/optimizations};
- * render them with the shared {@code mavai} tool — since the stub
+ * render them with the shared {@code mavai} tool — since the server
  * reports token usage, the cost cells carry "ms · tok".
  */
+@ExtendWith(ShoppingMockEndpoint.class)
 class ShoppingBasketExperiments {
 
     @Experiment
     void exploreTemperature() {
-        try (StubLanguageModel stub = StubLanguageModel.start().install()) {
-            PUnit.declared("shopping-basket-builds-valid-actions")
-                    .samplesPerConfig(5)
-                    .explore();
-        }
+        PUnit.declared("shopping-basket-builds-valid-actions")
+                .samplesPerConfig(5)
+                .explore();
     }
 
     @Experiment
     void optimizePrompt() {
-        try (StubLanguageModel stub = StubLanguageModel.start().install()) {
-            PUnit.declared("shopping-basket-builds-valid-actions")
-                    .samplesPerIteration(5)
-                    .optimize("tune-prompt");
-        }
+        PUnit.declared("shopping-basket-builds-valid-actions")
+                .samplesPerIteration(5)
+                .optimize("tune-prompt");
     }
 }

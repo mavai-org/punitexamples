@@ -13,10 +13,20 @@ import org.mavai.punit.lm.api.LanguageModel;
 @DisplayName("LanguageModelMode")
 class LanguageModelModeTest {
 
+    private String previousMode;
+
     @BeforeEach
-    @AfterEach
     void clearModeProperty() {
-        System.clearProperty(LanguageModelMode.MODE_PROPERTY);
+        previousMode = System.clearProperty(LanguageModelMode.MODE_PROPERTY);
+    }
+
+    @AfterEach
+    void restoreModeProperty() {
+        if (previousMode == null) {
+            System.clearProperty(LanguageModelMode.MODE_PROPERTY);
+        } else {
+            System.setProperty(LanguageModelMode.MODE_PROPERTY, previousMode);
+        }
     }
 
     private static void assumeNoModeEnvVar() {
@@ -31,7 +41,23 @@ class LanguageModelModeTest {
         assertThat(LanguageModelMode.resolvedMode()).isEqualTo("mock");
         assertThat(LanguageModelMode.isMock()).isTrue();
         LanguageModel model = LanguageModelMode.resolve("gpt-4o-mini", 0.3, "Respond with JSON only.");
-        assertThat(model).isInstanceOf(MockLanguageModel.class);
+        assertThat(model.configurationCovariates()).containsEntry("model", "mock/shopping-basket");
+    }
+
+    @Test
+    void mockModeRejectsAnExternalEndpointBeforeCallingTheClient() {
+        String previous = System.setProperty("mavai.llm.endpoint", "https://example.invalid/v1/chat/completions");
+        try {
+            System.setProperty(LanguageModelMode.MODE_PROPERTY, "mock");
+            assertThatThrownBy(() -> LanguageModelMode.resolve("gpt-4o-mini", 0.3, "prompt"))
+                    .isInstanceOf(IllegalStateException.class).hasMessageContaining("loopback");
+        } finally {
+            if (previous == null) {
+                System.clearProperty("mavai.llm.endpoint");
+            } else {
+                System.setProperty("mavai.llm.endpoint", previous);
+            }
+        }
     }
 
     @Test
