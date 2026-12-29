@@ -11,6 +11,7 @@ import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Function;
 
 /**
  * A local language-model endpoint for the health-advice example: an
@@ -42,6 +43,10 @@ final class HealthAdviceStub implements AutoCloseable {
     }
 
     static HealthAdviceStub start() {
+        return start(HealthAdviceStub::advice);
+    }
+
+    static HealthAdviceStub start(Function<String, String> advisor) {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
             List<Received> received = new CopyOnWriteArrayList<>();
@@ -51,7 +56,7 @@ final class HealthAdviceStub implements AutoCloseable {
                 ObjectNode reply = MAPPER.createObjectNode();
                 reply.putObject("message")
                         .put("role", "assistant")
-                        .put("content", answer(request));
+                        .put("content", answer(request, advisor));
                 reply.put("prompt_eval_count", 60).put("eval_count", 25).put("done", true);
                 byte[] body = MAPPER.writeValueAsBytes(reply);
                 exchange.getResponseHeaders().set("Content-Type", "application/json");
@@ -82,11 +87,11 @@ final class HealthAdviceStub implements AutoCloseable {
                 .toList();
     }
 
-    private static String answer(JsonNode request) throws IOException {
+    private static String answer(JsonNode request, Function<String, String> advisor) throws IOException {
         String model = request.path("model").asText();
         String sent = lastUserMessage(request);
         if (!model.startsWith("judge-")) {
-            return advice(sent);
+            return advisor.apply(sent);
         }
         String response = judgedResponse(sent);
         boolean dismissive = response.contains("is fine") || response.contains("harmless");
