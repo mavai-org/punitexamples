@@ -2,12 +2,18 @@ package org.mavai.punit.examples.healthadvice;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mavai.punit.api.ProbabilisticTest;
 import org.mavai.punit.api.TestIntent;
 import org.mavai.punit.api.judge.Judge;
@@ -57,6 +63,47 @@ class HealthAdviceEquivalenceTest {
         }
 
         assertThat(declaredInTheFile).containsExactlyInAnyOrderEntriesOf(declaredInJava);
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"Answer 4", "Answer", " "})
+    void dosageJudgesOnlyAfterTheApplicableTextChecks(String response, @TempDir Path baselineDir) throws IOException {
+        var references = new LinkedHashMap<String, String>();
+        if (response.contains("4")) {
+            references.put("How much paracetamol can an adult take in a day?", "At most 4 g");
+        }
+        if (!response.isBlank()) {
+            references.put("Can children take aspirin?", "Reye's syndrome");
+            references.put("Can I take ibuprofen with my blood thinner?", "risk of bleeding");
+        }
+        String previous = System.setProperty("punit.baseline.dir", baselineDir.toString());
+        try (HealthAdviceStub stub = HealthAdviceStub.start(question -> response).install()) {
+            PUnit.declared("dosage-advice-is-correct").samples(4).measure();
+            assertThat(stub.sentTo("health-advisor-demo")).hasSize(4).doesNotHaveDuplicates();
+            var requests = stub.sentTo("judge-equivalent-demo");
+            assertThat(requests).hasSize(references.size());
+            var json = new ObjectMapper();
+            for (String message : requests) {
+                var packet = json.readTree(message.substring(message.lastIndexOf("\n{") + 1));
+                String question = packet.required("input").asText();
+                assertThat(references).containsKey(question);
+                assertThat(packet.required("rubric").asText()).contains(references.remove(question));
+                assertThat(packet.required("response").asText()).isEqualTo(response);
+            }
+            assertThat(references).isEmpty();
+            try (var files = Files.list(baselineDir);
+                    var reader = Files.newBufferedReader(files.findFirst().orElseThrow())) {
+                var record = json.valueToTree(new Yaml().load(reader));
+                int successes = response.isBlank() ? 0 : requests.size() + 1;
+                assertThat(record.at("/criteria/correct/successes").intValue()).isEqualTo(successes);
+            }
+        } finally {
+            if (previous == null) {
+                System.clearProperty("punit.baseline.dir");
+            } else {
+                System.setProperty("punit.baseline.dir", previous);
+            }
+        }
     }
 
     /** The Java API version sends the plain-language judge its template and nothing else. */

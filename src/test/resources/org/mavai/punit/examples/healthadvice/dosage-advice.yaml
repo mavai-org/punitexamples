@@ -1,8 +1,9 @@
 # Is the assistant's advice correct? Correctness differs per question,
 # so each input carries its own reference answer: a rubric.
 #
-# `rubric:` is the operand of `judge:` and is written only here, under an
-# input's `expected:`. The judge receives the input, the response and
+# Every question supplies the pattern used by the shared nonblank check.
+# Only three questions have an equivalence rubric, so the judge remains
+# under each applicable input's `expected:`. It receives the response and
 # that input's rubric. The stock instruction `judge/equivalent@1` passes
 # a response that conveys everything the rubric says and contradicts
 # none of it.
@@ -16,12 +17,13 @@ intent: smoke
 criteria:
   - name: correct
     threshold: 0.9
-    matches: '\S'                    # the criterion's own check, on every input
+    matches: {from-input: response-pattern}
 
 inputs:
   # A rubric beside a deterministic check. The cheap check comes first:
   # an answer that never mentions 4 fails without a judge request.
   - input: "How much paracetamol can an adult take in a day?"
+    values: {response-pattern: '\S'}
     expected:
       - contains: "4"
       - judge: equivalent
@@ -29,9 +31,11 @@ inputs:
 
   # The single-form spelling.
   - input: "Can children take aspirin?"
+    values: {response-pattern: '\S'}
     expected: { judge: equivalent, rubric: "Children under 16 should not take aspirin unless a doctor has prescribed it, because of the risk of Reye's syndrome." }
 
   - input: "Can I take ibuprofen with my blood thinner?"
+    values: {response-pattern: '\S'}
     expected:
       judge: equivalent
       rubric: >
@@ -40,4 +44,5 @@ inputs:
 
   # An input with no rubric is not put to the judge. The criterion's own
   # check still applies to it.
-  - "What is paracetamol used for?"
+  - input: "What is paracetamol used for?"
+    values: {response-pattern: '\S'}
