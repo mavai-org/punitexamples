@@ -34,3 +34,5 @@ Each of the four judges has a pair of contracts named `*-labels-pass` and `*-lab
 The test measures each labelled contract with 20 samples and writes its baseline under `build/museum/baselines/`. It then runs the contract at 14 samples, the minimum at which 14 successes demonstrate its 0.8 bar with 95% confidence. Compare `judgeFingerprint` in that baseline with the fingerprint in the **Judges** section of the assistant's verdict.
 
 The [contract files and mock rules](../src/test/resources/org/mavai/punit/examples/museum/), [Java bindings](../src/test/java/org/mavai/punit/examples/museum/MavaiBindings.java) and [test entry points](../src/test/java/org/mavai/punit/examples/museum/MuseumTest.java) live together under the museum package.
+
+Each visitor input supplies `values.reference`. The `equivalent` criterion reads it through `rubric: {from-input: reference}`, while `answered` assesses the response independently. Retrieval uses `equals-set: {from-input: passage-ids}` to check the exact set supplied by each question.
