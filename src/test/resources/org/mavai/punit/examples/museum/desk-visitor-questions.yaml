@@ -5,12 +5,12 @@ criteria:
   - name: answered
     threshold: 0.8
     judge: answered
+  - name: equivalent
+    threshold: 0.8
+    judge: equivalent
+    rubric: {from-input: reference}
 inputs:
   - input: When does the gallery open?
-    expected:
-      judge: equivalent
-      rubric: Opening time is 10 am.
+    values: {reference: Opening time is 10 am.}
   - input: When is entry free?
-    expected:
-      judge: equivalent
-      rubric: There is no admission charge on Tuesdays.
+    values: {reference: There is no admission charge on Tuesdays.}

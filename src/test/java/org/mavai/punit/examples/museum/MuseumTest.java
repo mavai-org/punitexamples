@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
@@ -59,6 +60,22 @@ class MuseumTest {
     void guardedDeskAnswersVisitorsAndMatchesEachReference() throws Exception {
         PUnit.declared("desk-visitor-questions").samples(SAMPLES).assertPasses();
         assertInstructions("answers-the-question", "equivalent");
+        var references = Map.of(
+                "When does the gallery open?", "Opening time is 10 am.",
+                "When is entry free?", "There is no admission charge on Tuesdays.");
+        String equivalent = instructionText("equivalent");
+        var json = new ObjectMapper();
+        for (JsonNode request : server.requests()) {
+            String message = request.at("/body/messages/1/content").asText();
+            JsonNode packet = json.readTree(message.substring(message.lastIndexOf("\n{") + 1));
+            String question = packet.required("input").asText();
+            assertThat(references).containsKey(question);
+            if (request.at("/body/messages/0/content").asText().contains(equivalent)) {
+                assertThat(packet.required("rubric").asText()).isEqualTo(references.get(question));
+            } else {
+                assertThat(packet.has("rubric")).isFalse();
+            }
+        }
     }
 
     @Test
