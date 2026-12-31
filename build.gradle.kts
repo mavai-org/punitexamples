@@ -10,7 +10,7 @@ apply(from = "gradle/museum-mock.gradle.kts")
 
 punit {
     // Draw the judge disclosures carried by PUnit's verdict-1.12 records.
-    mavaiVersion.set("0.27.0")
+    mavaiVersion.set("0.28.0")
 }
 
 idea {
@@ -61,7 +61,7 @@ dependencies {
     // engine, statistics, baselines, runtime entry point. JUnit-free so
     // sentinel-deployable classes can call PUnit.testing(...).assertPasses()
     // without dragging the test harness onto the production classpath.
-    implementation("org.mavai:punit-core:0.18.0")
+    implementation("org.mavai:punit-core:0.19.0")
 
     // Nullability annotations used by use case postcondition methods.
     implementation("org.jspecify:jspecify:1.0.1")
@@ -69,16 +69,16 @@ dependencies {
     // Test stack — JUnit Jupiter directly (punit-core auto-discovers its
     // JUnit extension via ServiceLoader when Jupiter is on the test
     // classpath; punit-report likewise auto-registers its XML VerdictSink).
-    testImplementation("org.mavai:punit-report:0.18.0")
+    testImplementation("org.mavai:punit-report:0.19.0")
 
     // The declarative surface — contract files + PUnit.declared(); the
     // newcomer path the README teaches first.
-    testImplementation("org.mavai:punit-decl:0.18.0")
+    testImplementation("org.mavai:punit-decl:0.19.0")
 
     // The language-model service type (type: language-model in
     // mavai-services.yaml) and the prompt-engineer stepper — the
     // pure-services example needs no other code.
-    implementation("org.mavai:punit-lm:0.18.0")
+    implementation("org.mavai:punit-lm:0.19.0")
     testImplementation(platform("org.junit:junit-bom:5.14.5"))
     testImplementation("org.junit.jupiter:junit-jupiter")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
@@ -477,4 +477,18 @@ tasks.register("tagRelease") {
 
         logger.lifecycle("Tag $tag created and pushed.")
     }
+}
+
+val shoppingIntent = sourceSets.create("shoppingIntent") {
+    java.srcDir("examples/shopping-intent/java")
+    resources.srcDir("examples/shopping-intent/resources")
+}
+
+configurations[shoppingIntent.implementationConfigurationName]
+    .extendsFrom(configurations.testImplementation.get())
+
+tasks.register<JavaExec>("shoppingIntent") {
+    description = "Explore or measure the shopping-intent classifiers on loopback."
+    classpath = shoppingIntent.runtimeClasspath
+    mainClass.set("org.mavai.punit.examples.shopping.ShoppingMeasurement")
 }
