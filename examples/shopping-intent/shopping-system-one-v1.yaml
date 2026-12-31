@@ -1,0 +1,94 @@
+format: mavai-mock-lm/1
+models:
+  mock/shopping-faults-v1:
+    faults:
+    - calls:
+      - 1
+      status: 429
+    - calls:
+      - 3
+      malformed-body: true
+    - calls:
+      - 4
+      - 5
+      hang: true
+    - calls:
+      - 6
+      status: 403
+    rules: &id001
+    - answer:
+        json:
+          intent:
+            choice: shopping
+            confidence: 0.8
+            probabilities:
+              request-recipe: 0.1
+              shopping: 0.8
+              show-account-status: 0.1
+            type: choice
+      when:
+        user-matches: ^(?:Add the chickpeas from that recipe to my basket\.|Nimm bitte die Hafermilch aus meinem Warenkorb\.|Retire un des deux citrons de mon panier\.|Double the rice on my list\.|Reicht mein Punktestand für eine Prämie\?|Streich bitte den Reis\.)$
+    - answer:
+        json:
+          intent:
+            choice: request-recipe
+            confidence: 0.8
+            probabilities:
+              request-recipe: 0.8
+              shopping: 0.1
+              show-account-status: 0.1
+            type: choice
+      when:
+        user-matches: ^(?:What can I cook with the chickpeas in my basket\?|Wie mache ich aus den Äpfeln in meinem Warenkorb ein Dessert\?|Tu me proposes une recette avec ces citrons \?|Comment préparer les poireaux \?|What can I make using leftover rice\?)$
+    - answer:
+        json:
+          intent:
+            choice: show-account-status
+            confidence: 0.8
+            probabilities:
+              request-recipe: 0.1
+              shopping: 0.1
+              show-account-status: 0.8
+            type: choice
+      when:
+        user-matches: ^(?:Do I still have gold membership\?|Wie viele Treuepunkte habe ich noch\?|Mon abonnement est\-il toujours actif \?|Où en est mon adhésion \?)$
+  mock/shopping-v1:
+    rules:
+    - answer:
+        json:
+          intent:
+            choice: shopping
+            confidence: 0.8
+            probabilities:
+              request-recipe: 0.1
+              shopping: 0.8
+              show-account-status: 0.1
+            type: choice
+      when:
+        user-matches: ^(?:Nimm bitte die Hafermilch aus meinem Warenkorb\.|Retire un des deux citrons de mon panier\.|Streich bitte den Reis\.)$
+    - answer:
+        json:
+          intent:
+            choice: request-recipe
+            confidence: 0.8
+            probabilities:
+              request-recipe: 0.8
+              shopping: 0.1
+              show-account-status: 0.1
+            type: choice
+      when:
+        user-matches: ^(?:Add the chickpeas from that recipe to my basket\.|Wie mache ich aus den Äpfeln in meinem Warenkorb ein Dessert\?|Tu me proposes une recette avec ces citrons \?|Double the rice on my list\.|Comment préparer les poireaux \?|What can I make using leftover rice\?)$
+    - answer:
+        json:
+          intent:
+            choice: show-account-status
+            confidence: 0.8
+            probabilities:
+              request-recipe: 0.1
+              shopping: 0.1
+              show-account-status: 0.8
+            type: choice
+      when:
+        user-matches: ^(?:What can I cook with the chickpeas in my basket\?|Do I still have gold membership\?|Wie viele Treuepunkte habe ich noch\?|Mon abonnement est\-il toujours actif \?|Reicht mein Punktestand für eine Prämie\?|Où en est mon adhésion \?)$
+  mock/shopping-v2:
+    rules: *id001

@@ -219,7 +219,7 @@ The **[Statistical Companion](https://github.com/mavai-org/punit/blob/main/docs/
 
 - Java 21+
 - JUnit Jupiter 5.13+
-- PUnit 0.18.0
+- PUnit 0.19.0
 
 ## License
 
@@ -231,3 +231,7 @@ Contributions are welcome. All contributions are accepted under Apache 2.0 and
 require a [Developer Certificate of Origin](dco.txt) sign-off (`git commit -s`).
 See [CONTRIBUTING.md](CONTRIBUTING.md) for details. Please open an issue or pull
 request on [GitHub](https://github.com/mavai-org/punitexamples).
+
+## Shopping intent classification
+
+[Compare two System One classifiers](examples/shopping-intent/README.md) on basket changes, recipe requests and account enquiries using a local mock.

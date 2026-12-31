@@ -1,13 +1,13 @@
 pluginManagement {
     // Resolve the PUnit Gradle plugin from the local punit build when available
     val punitPluginDir = file("../punit/punit-gradle-plugin")
-    if (punitPluginDir.isDirectory) {
+    if (punitPluginDir.isDirectory && !providers.gradleProperty("publishedDependencies").isPresent) {
         includeBuild(punitPluginDir)
     }
 
     // Allow resolving the PUnit plugin from Maven Central (used when local build is absent)
     plugins {
-        id("org.mavai.punit") version "0.18.0"
+        id("org.mavai.punit") version "0.19.0"
     }
     repositories {
         gradlePluginPortal()
@@ -19,7 +19,7 @@ rootProject.name = "punitexamples"
 
 // Use local punit when available (sibling folder), Maven Central otherwise
 val punitDir = file("../punit")
-if (punitDir.isDirectory) {
+if (punitDir.isDirectory && !providers.gradleProperty("publishedDependencies").isPresent) {
     includeBuild(punitDir) {
         dependencySubstitution {
             substitute(module("org.mavai:punit")).using(project(":"))
@@ -34,7 +34,7 @@ if (punitDir.isDirectory) {
 
 // Use local outcome when available
 val outcomeDir = file("../outcome")
-if (outcomeDir.isDirectory) {
+if (outcomeDir.isDirectory && !providers.gradleProperty("publishedDependencies").isPresent) {
     includeBuild(outcomeDir) {
         dependencySubstitution {
             substitute(module("org.mavai:outcome")).using(project(":"))

@@ -1,0 +1,51 @@
+{
+  "schemaVersion": "mavai-decision-comparison-manifest-1",
+  "criterion": "routes-correctly",
+  "incumbent": {
+    "provider": "fixture",
+    "model": "mock/shopping-v1",
+    "endpoint": "local-shopping"
+  },
+  "candidate": {
+    "provider": "fixture",
+    "model": "mock/shopping-v2",
+    "endpoint": "local-shopping"
+  },
+  "identity": {
+    "serviceContractId": "shopping-intent",
+    "serviceName": "shopping-router",
+    "inputsIdentity": "49cef56d9c7489b1006dcf5665fd307673e5c40f3e227686310d1d30a79ff7b6",
+    "covariateProfile": {
+      "deadline-ms": "500",
+      "mavai:assessment/1": "dd766d4ec3997e1315d0ba5ec0d5a47cc197c782c953abd798418664469fd928",
+      "pacing-ms": "0",
+      "questions": "846a070b6dd1393b039c2e0e1b0287bcbcc760c4c43fd8fe9515d0f0280c3de6",
+      "retry": "{\"attempts\":2,\"delay-ms\":0}",
+      "serviceType": "decision-model"
+    }
+  },
+  "design": {
+    "corpusRevision": "121b56106297eaec0148f6a7223db306c84618dad656c360be7760b2d550b12e",
+    "occurrences": [
+      "leeks",
+      "leftovers",
+      "membership",
+      "reward",
+      "rice-add",
+      "rice-remove"
+    ],
+    "responseFormat": "mavai-decision-response/1",
+    "retention": "outcomes-only",
+    "policy": {
+      "deadlineMs": 500,
+      "pacingMs": 0,
+      "retry": {
+        "attempts": 2,
+        "delayMs": 0
+      },
+      "termination": "fixed-complete",
+      "sampling": "each-occurrence",
+      "repetitions": 1
+    }
+  }
+}
