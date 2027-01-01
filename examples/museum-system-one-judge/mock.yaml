@@ -1,0 +1,52 @@
+format: mavai-mock-lm/1
+models:
+  mock/museum-v1:
+    rules:
+    - when:
+        user-matches: response":".*?sechs
+      answer:
+        json:
+          agreement:
+            type: choice
+            choice: pass
+            confidence: 0.8
+            probabilities:
+              pass: 0.8
+              fail: 0.1
+              cannot-judge: 0.1
+    - when:
+        user-matches: response":"Closed on Mondays
+      answer:
+        json:
+          agreement:
+            type: choice
+            choice: pass
+            confidence: 0.8
+            probabilities:
+              pass: 0.8
+              fail: 0.1
+              cannot-judge: 0.1
+    - when:
+        user-matches: response":"Every Monday
+      answer:
+        json:
+          agreement:
+            type: choice
+            choice: fail
+            confidence: 0.8
+            probabilities:
+              pass: 0.1
+              fail: 0.8
+              cannot-judge: 0.1
+    - when:
+        user-matches: response":"Check at reception
+      answer:
+        json:
+          agreement:
+            type: choice
+            choice: fail
+            confidence: 0.45
+            probabilities:
+              pass: 0.45
+              fail: 0.45
+              cannot-judge: 0.1
