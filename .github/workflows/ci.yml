@@ -62,3 +62,13 @@ jobs:
             build/reports/punit/*.html
             */build/test-results/
           retention-days: 14
+
+      - name: Qualify the museum judge and verify four offline run modes
+        working-directory: examples/museum-system-one-judge
+        run: |
+          python3 -m venv "$RUNNER_TEMP/museum-python"
+          source "$RUNNER_TEMP/museum-python/bin/activate"
+          pip install ruamel.yaml
+          cargo install --locked --version "=0.2.0" mavai-mock-lm
+          ../../gradlew prepareOffline
+          python3 rehearse.py --records "$RUNNER_TEMP/museum-judge-records"

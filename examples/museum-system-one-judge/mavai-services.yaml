@@ -1,0 +1,26 @@
+format: mavai-services/1
+services:
+  museum-desk:
+    type: fixture-desk
+    configuration:
+      precision: 0.0
+    explorations:
+    - precision: 1.0
+    optimizations:
+    - id: sweep
+      stepper: sweep
+      max-iterations: 2
+  reference-checker:
+    type: decision-model
+    configuration:
+      provider: fixture
+      model: mock/museum-v1
+      deadline-ms: 30000
+      questions:
+        agreement:
+          type: choice
+          instructions: Assess agreement with the reference.
+          labels:
+            pass: Conveys the reference answer.
+            fail: Omits or contradicts the reference answer.
+            cannot-judge: Insufficient evidence to assess agreement.
